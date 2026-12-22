@@ -1,0 +1,31 @@
+# 本地文档、编译结果及编辑器文件
+*.doc
+*.docx
+*.pdf
+*.pages
+*.odt
+*.zip
+*.bak
+*.local.*
+.env
+.env.*
+.DS_Store
+.vscode/
+.idea/
+*.swp
+*~
+
+# LaTeX
+.thesis-build/
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.xdv
+*.synctex*

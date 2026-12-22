@@ -1,0 +1,212 @@
+\ProvidesPackage{thesis}[2026/12/22 Course paper]
+
+% ---- 页面与依赖 ----
+\RequirePackage{geometry}
+\newcommand{\papermargin}{28mm}
+\geometry{hmargin=\papermargin,vmargin=25.4mm,headheight=16pt,headsep=7mm,footskip=12mm}
+\RequirePackage{graphicx,booktabs,amsmath,amssymb}
+\RequirePackage{caption}
+\RequirePackage{enumitem}
+\RequirePackage{fancyhdr,truncate}
+\RequirePackage{gbt7714}
+\RequirePackage[hidelinks,pdfusetitle,hypertexnames=false]{hyperref}
+\graphicspath{{figures/}}
+
+% ---- 字体与字号 ----
+% 优先使用原模板的华文字体，其他环境保留 TeX Live 自带字体作为后备。
+\defaultCJKfontfeatures{}
+\IfFileExists{/System/Library/Fonts/Supplemental/Songti.ttc}{
+  \setCJKmainfont{STSong}[Renderer=OpenType,BoldFont=Songti SC Bold]
+  \IfFontExistsTF{STHEITI.ttf}
+    {\setCJKsansfont{STHEITI.ttf}}
+    {\setCJKsansfont{Heiti SC Medium}}
+}{
+  \setCJKmainfont{FandolSong-Regular.otf}[BoldFont=FandolSong-Bold.otf]
+  \setCJKsansfont{FandolHei-Regular.otf}[BoldFont=FandolHei-Bold.otf]
+}
+\newcommand{\heiti}{\CJKfamily{\CJKsfdefault}}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{
+  \setmainfont{texgyretermes}[
+    Extension=.otf, UprightFont=*-regular, BoldFont=*-bold,
+    ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+}
+
+% 正文、摘要、关键词、表格和参考文献统一用 11 磅字、20 磅行距，图题和表题用 17 磅行距。
+\newcommand{\bodysize}{11bp}
+\newcommand{\bodyfont}{\fontsize{\bodysize}{20bp}\selectfont}
+\newcommand{\compactfont}{\fontsize{\bodysize}{17bp}\selectfont}
+\newcommand{\coursefont}{\heiti\zihao{1}}
+\newcommand{\coverinfofont}{\zihao{4}}
+\newcommand{\titlefont}{\heiti\linespread{1}\fontsize{20bp}{29bp}\selectfont}
+\newcommand{\mediumtextfont}{\fontsize{12bp}{20bp}\selectfont}
+\newcommand{\sectionfont}{\heiti\fontsize{14bp}{22bp}\selectfont}
+\newcommand{\subsectionfont}{\heiti\mediumtextfont}
+\newcommand{\runningfont}{\fontsize{9.5bp}{12bp}\selectfont}
+\newcommand{\pagefont}{\fontsize{9bp}{12bp}\selectfont}
+\newcommand{\sourcefont}{\fontsize{9bp}{14bp}\selectfont}
+
+% ---- 正文、列表与章节 ----
+% 保留文档类对公式等间距的设置，在每次恢复正常字号时应用正文规格。
+\linespread{1}
+\AddToHook{cmd/normalsize/after}{\bodyfont}
+\AddToHook{begindocument/end}{\normalsize\setlength{\parindent}{2\ccwd}}
+\clubpenalty=10000
+\widowpenalty=10000
+\raggedbottom
+% 一级编号独占两个字宽，续行对齐条目正文。跨页时首段至少留三行在前页。
+\setlist[enumerate,1]{label=\arabic*.,leftmargin=2em,labelsep=.5em,
+  labelwidth=1.5em,align=right,nosep,
+  before={\clubpenalties 3 10000 10000 0\relax}}
+\ctexset{
+  section = {
+    format = \raggedright\sectionfont,
+    number = \chinese{section}, aftername = {、},
+    beforeskip = 15bp, afterskip = 6bp
+  },
+  subsection = {
+    format = \raggedright\subsectionfont,
+    number = （\chinese{subsection}）, aftername = {},
+    beforeskip = 9bp, afterskip = 4bp
+  },
+  subsubsection = {
+    format = \raggedright\heiti\normalsize,
+    number = \arabic{subsubsection}, aftername = {.\enspace},
+    beforeskip = 7bp, afterskip = 3bp
+  }
+}
+
+% ---- 页眉与页脚 ----
+% 页眉默认沿用论文题目，给姓名和学号留出实际宽度及至少两字的间隔。
+\newcommand{\runningtitle}{\@title}
+\newcommand{\runningauthor}{\@author\quad\studentid}
+\newlength{\authorwidth}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\runningfont
+  \settowidth{\authorwidth}{\runningauthor}%
+  \truncate[……]{\dimexpr\headwidth-\authorwidth-2em\relax}{\runningtitle}}
+\fancyhead[R]{\runningfont\runningauthor}
+\fancyfoot[C]{\pagefont\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% ---- 封面与正文共用的题名 ----
+% 只在封面及正文标题中执行指定的断行，页眉与 PDF 元数据仍用完整题名。
+\newcommand{\titlebreak}{}
+\newcommand{\papertitle}{%
+  {\centering\titlefont
+   \let\titlebreak\\%
+   \xeCJKsetup{CJKglue={\hskip 0pt}}
+   \leftskip=0pt plus .25\linewidth
+   \rightskip=\leftskip
+   \@title\par}}
+
+% ---- 封面 ----
+% 各栏下划线等宽。长内容改用紧凑字号，仍放不下时在栏内换行。
+\newlength{\coverfieldwidth}
+\setlength{\coverfieldwidth}{85mm}
+\newsavebox{\covervalue}
+\newcommand{\coverfield}[2]{%
+  \makebox[4em][s]{#1} &
+  \sbox{\covervalue}{#2}%
+  \underline{%
+    \ifdim\wd\covervalue>\coverfieldwidth
+      \parbox[b]{\coverfieldwidth}{\centering\linespread{1}\compactfont #2\par}%
+    \else
+      \makebox[\coverfieldwidth]{\usebox{\covervalue}}%
+    \fi}\\[.65em]}
+\newcommand{\coverinfo}{%
+  {\coverinfofont
+   \begin{tabular}{@{}l@{\hspace{1em}}c@{}}
+     \coverfield{学\hfill 院}{\college}
+     \coverfield{专业班级}{\majorclass}
+     \coverfield{姓\hfill 名}{\@author}
+     \coverfield{学\hfill 号}{\studentid}
+     \coverfield{任课教师}{\instructor}
+     \coverfield{提交日期}{\@date}
+   \end{tabular}\par}}
+
+% 先排题名与信息栏。两处留白均分剩余高度，信息栏上方多留一些空间。
+\newsavebox{\covername}
+\newsavebox{\covercontent}
+\newlength{\coverlogoheight}
+\newcommand{\makecover}{%
+  \newgeometry{hmargin=\papermargin,top=12mm,bottom=23mm}
+  \begin{titlepage}
+    \linespread{1.35}\selectfont
+    \setbox\covername=\vbox{%
+      \centering\includegraphics[width=110mm]{char.png}\par
+      \vskip 12bp}
+    \setbox\covercontent=\vbox{%
+      \centering
+      \vskip 5mm plus 1fill
+      {\coursefont《\course》课程论文\par}
+      \vskip 21bp
+      \papertitle
+      \vskip 12mm plus 1fill
+      \nointerlineskip\coverinfo
+      \vskip 0pt}% 将末行深度计入盒子总高度
+    % 校徽通常宽 82 mm，题名或个人信息过长时按剩余高度等比缩小。
+    \setlength{\coverlogoheight}{\dimexpr\textheight-\ht\covername-\ht\covercontent\relax}
+    \vbox to \textheight{%
+      \box\covername
+      \nointerlineskip
+      \hbox to \linewidth{\hfil
+        \includegraphics[width=82mm,height=\coverlogoheight,keepaspectratio]{logo.png}%
+        \hfil}%
+      \unvbox\covercontent}
+  \end{titlepage}%
+  \restoregeometry
+  \normalsize % geometry 同时恢复了文档类的默认行距
+}
+
+% ---- 正文题头、摘要与关键词 ----
+\renewcommand{\maketitle}{%
+  \papertitle
+  \nobreak\vspace{8bp}
+  {\centering\mediumtextfont\@author\qquad\studentid\par}
+  \nobreak\vspace{12bp}}
+\renewenvironment{abstract}
+  {\bodyfont\noindent{\heiti 摘\quad 要}\quad\ignorespaces}
+  {\par}
+\newcommand{\keywords}[1]{%
+  \smallskip
+  {\bodyfont\noindent{\heiti 关键词}\quad #1\par}}
+
+% ---- 图表与来源 ----
+% 图题在下、表题在上。题注与图表间留 6 磅，编号由 \caption 生成。
+\DeclareCaptionFont{papercaption}{\compactfont\heiti}
+\captionsetup{font=papercaption,labelsep=quad,justification=centering,skip=6bp}
+\captionsetup*[figure]{position=bottom}
+\captionsetup*[table]{position=top}
+
+% 参数依次为列格式、表头。表宽随当前版心变化，三道横线自动生成。
+\newenvironment{threelines}[2]{%
+  \par\noindent\bodyfont
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}#1@{}}
+    \toprule
+    #2\\
+    \midrule
+}{%
+    \bottomrule
+  \end{tabular*}\par}
+
+% 图和表的来源均放在最下方，长来源从标签后的位置续排。
+\newcommand{\datasource}[1]{%
+  \par\vspace{4bp}%
+  {\raggedright\sourcefont
+   \hangindent=5em\noindent\makebox[5em][l]{数据来源：}#1\par}}
+
+% ---- 参考文献 ----
+% 有文献时另起一页，先排完尚未放置的图表。
+\AddToHook{env/thebibliography/before}{\clearpage}
+% 顺序编码制按最宽编号预留空间，续行从作者名下方开始。
+\renewcommand{\bibnumfmt}[1]{[#1]\hfill}
+\renewcommand{\bibfont}{%
+  \bodyfont\raggedright\urlstyle{same}%
+  % 优先在网址的路径和分隔符处断行，保留字母和数字断点供超长链接使用。
+  \def\UrlBigBreaks{\do\/\do\-\do\.\do\_\do\?\do\&\do\=}%
+  \def\UrlBreakPenalty{9000}%
+  \def\UrlBigBreakPenalty{100}%
+  \exhyphenpenalty=10000 % 避免在页码范围的连字符处断行
+  \setlength{\labelsep}{.8em}}
+\setlength{\bibsep}{5bp}

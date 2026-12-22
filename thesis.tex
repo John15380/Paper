@@ -1,0 +1,73 @@
+% !TeX program = xelatex
+% 在本目录运行 make 编译，make clean 清理辅助文件并保留 PDF。
+% 小四作为文档类的基础字号，正文和各级标题的实际字号由 thesis.sty 统一设置。
+\documentclass[UTF8,a4paper,zihao=-4,fontset=none]{ctexart}
+\usepackage{thesis}
+
+% 论文信息（提交日期可将 \today 改为具体日期）
+\newcommand{\course}{课程名称}
+% 长题目可在语义分界处插入 \titlebreak，如 \title{研究主题\titlebreak 与应用路径}。
+% 封面和正文会同步换行，页眉不换行。未指定时自动平衡行长。
+\title{论文题目}
+% 长题目默认在页眉末尾加省略号。如需自定页眉短标题，取消下一行注释。
+% \renewcommand{\runningtitle}{论文短标题}
+\author{姓名}
+\newcommand{\studentid}{学号}
+\newcommand{\college}{学院名称}
+\newcommand{\majorclass}{专业及班级}
+\newcommand{\instructor}{教师姓名}
+\date{\today}
+
+\begin{document}
+\makecover
+\maketitle
+
+\begin{abstract}
+  概括研究问题、研究方法、主要发现及其意义。摘要应能独立阅读。
+\end{abstract}
+\keywords{关键词一；关键词二；关键词三}
+
+\section{引言}
+说明研究背景，提出本文要回答的具体问题，并解释这一问题为何值得研究。
+
+\section{文献综述}
+比较已有研究的观点和证据，说明本文从哪个角度展开讨论。引用文献时可使用顺序编码标注来源\cite{example}。
+
+\section{研究分析}
+\subsection{分析思路}
+界定核心概念，说明所用的理论、数据来源或案例选择依据。
+
+\subsection{主要发现}
+围绕研究问题呈现证据，解释结果，并讨论其他可能的解释。
+
+% 编号段落自动悬挂缩进，续行与首行文字对齐。
+% \begin{enumerate}
+%   \item \textbf{第一项发现} 在此说明证据和解释。
+%   \item \textbf{第二项发现} 在此说明证据和解释。
+% \end{enumerate}
+
+% 表题放在表格上方。正文用 表~\ref{tab:sample} 引用，数值列右对齐。
+% \begin{table}[htbp]
+%   \caption{样本分组统计}\label{tab:sample}
+%   \begin{threelines}{lrr}{组别 & 样本数（个） & 占比（\%）}
+%     第一组 & 60 & 60.0 \\
+%     第二组 & 40 & 40.0 \\
+%   \end{threelines}
+%   \datasource{示例数据，使用时请替换为实际来源。}
+% \end{table}
+
+% 图片放入 figures/，图题放在图片下方。正文用 图~\ref{fig:trend} 引用。
+% \begin{figure}[htbp]
+%   \centering
+%   \includegraphics[width=.85\linewidth]{trend.pdf}
+%   \caption{指标变化趋势}\label{fig:trend}
+%   \datasource{数据发布机构、数据集名称和统计期间。}
+% \end{figure}
+
+\section{结论}
+回答引言提出的问题，概括主要结论，说明结论的适用范围和研究局限。
+
+% 在 ref.bib 中维护文献，正文用 \cite{文献键} 引用。无引用时可注释掉下面两行。
+\bibliographystyle{gbt7714-numerical}
+\bibliography{ref}
+\end{document}

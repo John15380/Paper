@@ -1,0 +1,73 @@
+% !TeX program = lualatex
+% 在项目根目录运行 make example。此文件只用于试排，不参与正式报告。
+\documentclass[UTF8,a4paper,zihao=-4,fontset=none]{ctexart}
+\usepackage{thesis}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\title{讨论室预约系统}
+\author{版式示例}
+\begin{document}
+\reportbody
+\section{讨论室预约流程}
+四位同学计划在周三晚上排练课程汇报，需要一间配有投影设备的讨论室。组长选好房间并向成员确认时间，等到提交申请时，另一组同学已经订走了同一时段。
+
+查询结果反映的是查询时刻的空闲状态。为了避免同一间讨论室被重复预订，系统应在提交时核对最新状态，再向申请人返回结果。
+\subsection{提交申请}
+图~\ref{fig:reserve} 展示两组同学先后提交申请的过程。两人都可以查看同一时段，只有成功占用该时段的一方能收到预约编号。
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[x=1cm,y=1cm,font=\sourcefont,>=Stealth,
+      person/.style={draw,fill=black!4,minimum width=26mm,minimum height=8mm},
+      message/.style={midway,above,inner sep=2pt}]
+    \foreach \x/\name in {0/甲组组长,5/预约系统,10/乙组组长}{
+      \node[person] at (\x,0) {\name};
+      \draw[densely dashed,black!55] (\x,-.4) -- (\x,-4.55);
+    }
+    \draw[->] (0,-1.1) -- node[message]{提交预约申请} (5,-1.1);
+    \draw[->] (5,-1.5) -- (5.7,-1.5) -- node[right]{登记预约} (5.7,-2) -- (5,-2);
+    \draw[->,dashed] (5,-2.65) -- node[message]{返回预约编号} (0,-2.65);
+    \draw[->] (10,-3.4) -- node[message]{申请同一房间和时段} (5,-3.4);
+    \draw[->,dashed] (5,-4.15) -- node[message]{提示冲突并推荐其他房间} (10,-4.15);
+  \end{tikzpicture}
+  \caption{两组申请同一时段的交互过程}\label{fig:reserve}
+\end{figure}
+
+\subsection{处理冲突}
+乙组收到冲突提示后，不必重新填写预约条件。系统根据可用场地和时间安排，按表~\ref{tab:choice} 中的规则给出后续选项。
+
+\begin{reporttable}{预约冲突后的替代方案}{tab:choice}{lXX}
+  {可用场地 & 系统反馈 & 用户操作}[根据示例业务流程整理。]
+同一时段有空房 & 保留时间和设备要求 & 选择另一间讨论室\\
+仅相邻时段有空房 & 列出最接近的空闲时段 & 与成员确认新时间\\
+当天没有合适场地 & 展示后续可预约日期 & 选择新的日期\\
+\end{reporttable}
+
+推荐结果不会自动占用房间。乙组选择替代方案后，仍需提交申请并等待系统确认。
+\clearpage
+\section{核心用例规约}
+\subsection{预约讨论室}
+这个用例从组长提交申请开始，到收到有效预约编号或处理失败提示为止。表~\ref{tab:book} 分别列出正常流程与需要用户作出选择的分支。
+
+\begin{usecase}{预约讨论室用例规约}{tab:book}
+  \casefield{用例编号}{UC-01}
+  \casefield{主要参与者}{预约人（小组组长）}
+  \casefield{前置条件}{预约人已登录，已选择讨论室、日期及起止时间。}
+  \casefield{触发事件}{预约人点击“确认预约”。}
+  \casefield{基本流程 1}{系统检查预约人资格、人数限制和开放时间。}
+  \casefield{基本流程 2}{系统检查该房间是否存在时间重叠的有效预约。}
+  \casefield{基本流程 3}{系统在同一事务中登记预约并分配唯一编号。}
+  \casefield{基本流程 4}{系统显示房间号、起止时间、预约编号和签到要求。}
+  \casefield{备选流程}{所选时段已被占用时，系统保留原筛选条件，提供替代方案。预约人可以重新选择，也可以退出。}
+  \casefield{异常流程}{若提交后网络中断，预约人可在预约记录中查询处理结果，避免重复提交。}
+  \casefield{后置条件}{成功时可查询到一条有效预约。因冲突被拒时不新增预约记录。}
+\end{usecase}
+
+\subsection{验收条件}
+可通过两组申请人同时预订同一房间的测试，检查用例是否满足业务要求。测试时固定房间和时段，让两名申请人分别提交一次申请。
+\begin{enumerate}
+  \item 在预约记录中核对房间号与起止时间，确认只有一条有效预约。
+  \item 核对预约成功者的编号与记录一致，并确认另一名申请人看到了冲突提示。
+  \item 检查替代选项是否保留原有的日期、人数和设备条件。
+\end{enumerate}
+\end{document}

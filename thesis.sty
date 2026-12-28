@@ -1,0 +1,348 @@
+\ProvidesPackage{thesis}[2026/12/28 Group design report]
+
+% ---- 页面与依赖 ----
+\RequirePackage{iftex}
+\RequirePackage{geometry}
+\newcommand{\papermargin}{28mm}
+\geometry{hmargin=\papermargin,vmargin=25.4mm,headheight=16pt,headsep=7mm,footskip=12mm}
+\RequirePackage{graphicx,booktabs,amsmath,amssymb}
+\RequirePackage{tabularx,longtable,needspace}
+\RequirePackage{caption}
+\RequirePackage{enumitem}
+\RequirePackage{fancyhdr,truncate}
+\RequirePackage{gbt7714}
+\RequirePackage[hidelinks,bookmarksnumbered,pdfusetitle,hypertexnames=false]{hyperref}
+\graphicspath{{figures/}}
+
+% ---- 字体与字号 ----
+% 只在正式版字体齐全时启用整套配置；其他环境统一用 TeX Live 字体。
+\ifXeTeX\defaultCJKfontfeatures{}\fi
+\newif\ifreportnative
+\ifdefined\ReportPortable\else
+  \IfFileExists{.fonts/FandolSong-Regular.ttf}{%
+    \IfFileExists{.fonts/FandolSong-Bold.ttf}{%
+      \IfFontExistsTF{STHEITI.ttf}{%
+        \IfFontExistsTF{Times New Roman}{\reportnativetrue}{}%
+      }{}%
+    }{}%
+  }{}%
+\fi
+\ifreportnative
+  \typeout{REPORT-FONTS: native}
+  \setCJKmainfont{FandolSong-Regular.ttf}[Path=./.fonts/,BoldFont=FandolSong-Bold.ttf]
+  \setCJKsansfont{STHEITI.ttf}
+  \setmainfont{Times New Roman}
+\else
+  \typeout{REPORT-FONTS: portable}
+  \setCJKmainfont{FandolSong-Regular.otf}[BoldFont=FandolSong-Bold.otf]
+  \setCJKsansfont{FandolHei-Regular.otf}[BoldFont=FandolHei-Bold.otf]
+  \setmainfont{texgyretermes}[
+    Extension=.otf, UprightFont=*-regular, BoldFont=*-bold,
+    ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+\fi
+\newcommand{\heiti}{\CJKfamily{\CJKsfdefault}}
+
+% ---- 字号、行距与图表间距（bp 为 PDF 磅） ----
+\newcommand{\bodysize}{11bp}
+\newcommand{\bodyfont}{\fontsize{\bodysize}{19bp}\selectfont}
+\newcommand{\compactfont}{\fontsize{\bodysize}{17bp}\selectfont}
+\newcommand{\captiongap}{6bp}
+\newcommand{\sourcegap}{4bp}
+\newcommand{\coverrowgap}{.65em}
+\newcommand{\reportbody}{%
+  \setlength{\parskip}{2bp plus .5bp minus .5bp}%
+  \setlength{\intextsep}{19bp plus 2bp minus 2bp}%
+  \setlength{\textfloatsep}{22bp plus 2bp minus 2bp}%
+  \setlength{\floatsep}{18bp plus 2bp minus 2bp}}
+\newcommand{\coursefont}{\heiti\zihao{1}}
+\newcommand{\coverinfofont}{\zihao{4}}
+\newcommand{\titlefont}{\heiti\linespread{1}\fontsize{20bp}{29bp}\selectfont}
+\newcommand{\mediumtextfont}{\fontsize{12bp}{20bp}\selectfont}
+\newcommand{\sectionfont}{\heiti\fontsize{14bp}{22bp}\selectfont}
+\newcommand{\subsectionfont}{\heiti\mediumtextfont}
+\newcommand{\runningfont}{\fontsize{9.5bp}{12bp}\selectfont}
+\newcommand{\pagefont}{\rmfamily\fontsize{9bp}{12bp}\selectfont}
+\newcommand{\sourcefont}{\fontsize{9bp}{14bp}\selectfont}
+
+% ---- 正文、列表与章节 ----
+% 保留文档类对公式等间距的设置，在每次恢复正常字号时应用正文规格。
+\linespread{1}
+\AddToHook{cmd/normalsize/after}{\bodyfont}
+\AddToHook{begindocument/end}{\normalsize\setlength{\parindent}{2\ccwd}}
+\clubpenalty=10000
+\widowpenalty=10000
+\raggedbottom
+% 一级编号独占两个字宽，续行对齐条目正文。跨页时首段至少留三行在前页。
+\setlist[enumerate,1]{label=\arabic*.,leftmargin=2em,labelsep=.5em,
+  labelwidth=1.5em,align=right,nosep,
+  before={\clubpenalties 3 10000 10000 0\relax}}
+% 同级标题前后共用一个间距，保留原来的总留白。
+\newcommand{\sectiongap}{11bp}
+\newcommand{\subsectiongap}{8bp}
+\newcommand{\subsubsectiongap}{5bp}
+\ctexset{
+  section = {
+    format = \raggedright\sectionfont,
+    number = \chinese{section}, aftername = {、\hspace{.35em}},
+    tocline = {\protect\numberline{\chinese{section}、}#2},
+    beforeskip = \sectiongap, afterskip = \sectiongap
+  },
+  subsection = {
+    format = \raggedright\subsectionfont,
+    number = （\chinese{subsection}）, aftername = {\hspace{.3em}},
+    beforeskip = \subsectiongap, afterskip = \subsectiongap
+  },
+  subsubsection = {
+    format = \raggedright\heiti\normalsize,
+    number = \arabic{subsubsection}, aftername = {.\enspace},
+    beforeskip = \subsubsectiongap, afterskip = \subsubsectiongap
+  }
+}
+
+% 页尾空间不足时将标题移至下页。连续标题之间保留原有的禁止分页约束。
+\newcommand{\headingroom}[1]{%
+  \par
+  \if@nobreak\else
+    % 仅在页尾调用 Needspace，避免它插入的分页惩罚阻止相邻留白合并。
+    \ifdim\dimexpr\pagegoal-\pagetotal\relax<#1\relax
+      \Needspace{#1}%
+    \fi
+  \fi}
+\AddToHook{cmd/section/before}{\headingroom{4\baselineskip}}
+\AddToHook{cmd/subsection/before}{\headingroom{3.5\baselineskip}}
+\AddToHook{cmd/subsubsection/before}{\headingroom{3\baselineskip}}
+
+% 标题编号每部分重新开始，交叉引用保留上级编号；图、表各自全文连续编号。
+\newcommand{\reportsectionname}{第\chinese{part}部分第\chinese{section}节}
+\labelformat{section}{\reportsectionname}
+\labelformat{subsection}{\reportsectionname（\chinese{subsection}）}
+\labelformat{subsubsection}{\reportsectionname（\chinese{subsection}）第\arabic{subsubsection}项}
+
+% ---- 分部页和总目录 ----
+\newcommand{\reportpart}[2]{%
+  \clearpage\thispagestyle{empty}
+  \refstepcounter{part}
+  \addcontentsline{toc}{part}{第\chinese{part}部分\texorpdfstring{\quad}{\space}#1}
+  \vbox to \textheight{%
+    \setlength{\parskip}{0pt}%
+    \vfil
+    \hbox to \textwidth{\hfil{\heiti\fontsize{24bp}{34bp}\selectfont 第\chinese{part}部分\quad #1}\hfil}%
+    \vskip 34bp
+    \nointerlineskip
+    {\centering\heiti\fontsize{18bp}{27bp}\selectfont #2\par}%
+    \vfil}%
+  \clearpage
+  \setcounter{section}{0}}
+
+\setcounter{tocdepth}{2}
+\newcommand{\reportcontents}{%
+  \begingroup
+    \rmfamily\mdseries\fontsize{\bodysize}{20bp}\selectfont
+    \ctexset{section/format={\centering\titlefont},section/afterskip=18bp}%
+    \tableofcontents
+  \endgroup}
+% 华文黑体使用原字重，分部标题以字号区分，不请求不存在的粗字形。
+\renewcommand*\l@part[2]{%
+  \addpenalty\@secpenalty
+  \addvspace{2.25em}%
+  {\mdseries\heiti\fontsize{15bp}{22bp}\selectfont
+   \noindent #1\nobreak\hfill\nobreak #2\par}%
+  \nobreak}
+% 两级目录共用引导点，编号盒宽同时决定换行后的正文起点。
+\renewcommand*\l@section[2]{%
+  \addpenalty\@secpenalty
+  \addvspace{1em}%
+  \@dottedtocline{1}{0em}{2em}{\heiti #1}{#2}}
+\renewcommand*\l@subsection[2]{%
+  \@dottedtocline{2}{1.5em}{2.5em}{\heiti #1}{#2}}
+
+% ---- 页眉与页脚 ----
+% 页眉默认沿用论文题目，给组号留出实际宽度及至少两字的间隔。
+\newcommand{\runningtitle}{\@title}
+\newcommand{\runningauthor}{\@author}
+\newlength{\authorwidth}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\runningfont
+  \settowidth{\authorwidth}{\runningauthor}%
+  \truncate[……]{\dimexpr\headwidth-\authorwidth-2em\relax}{\runningtitle}}
+\fancyhead[R]{\runningfont\runningauthor}
+\fancyfoot[C]{\pagefont\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% ---- 封面与正文共用的题名 ----
+% 只在封面及正文标题中执行指定的断行，页眉与 PDF 元数据仍用完整题名。
+\newcommand{\titlebreak}{}
+\newcommand{\papertitle}{%
+  {\centering\titlefont\let\titlebreak\\\@title\par}}
+
+% ---- 封面 ----
+% 只在两名组员之间插入一次行距，避免末尾多出空行。
+\let\members\@empty
+\newcommand{\addmember}[2]{%
+  \ifx\members\@empty\else
+    \g@addto@macro\members{\\[\coverrowgap]}%
+  \fi
+  \g@addto@macro\members{#1（#2）}}
+% 各栏等宽。长内容改用紧凑字号，仍放不下时在栏内换行。
+\newlength{\coverfieldwidth}
+\setlength{\coverfieldwidth}{74mm}
+\newsavebox{\covervalue}
+\newcommand{\coverfield}[2]{%
+  \makebox[4em][s]{\bfseries #1} &
+  \sbox{\covervalue}{#2}%
+  \ifdim\wd\covervalue>\coverfieldwidth
+      \parbox[b]{\coverfieldwidth}{\centering\linespread{1}\compactfont #2\par}%
+    \else
+      \makebox[\coverfieldwidth]{\usebox{\covervalue}}%
+  \fi\\[\coverrowgap]}
+\newcommand{\coverinfo}{%
+  {\coverinfofont
+   \begin{tabular}{@{}l@{\hspace{1em}}c@{}}
+     \coverfield{组\hfill 号}{\@author}
+     \noalign{\vskip 5mm}
+     \makebox[4em][s]{\bfseries 组\hfill 员} &\raisebox{.07em}{\begin{tabular}[c]{@{}c@{}}\members\end{tabular}}\\[\coverrowgap]
+     \noalign{\vskip 8mm}
+     \coverfield{任课教师}{\instructor}
+     \coverfield{助教老师}{\teachingassistant}
+   \end{tabular}\par}}
+
+% 先排题名与信息栏。两处留白均分剩余高度，信息栏上方多留一些空间。
+\newsavebox{\covername}
+\newsavebox{\covercontent}
+\newlength{\coverlogoheight}
+\newcommand{\makecover}{%
+  \newgeometry{hmargin=\papermargin,top=12mm,bottom=23mm}
+  \begin{titlepage}
+    \linespread{1.35}\selectfont
+    \setbox\covername=\vbox{%
+      \centering\includegraphics[width=110mm]{char.png}\par
+      \vskip 12bp}
+    \setbox\covercontent=\vbox{%
+      \centering
+      \vskip 5mm plus 1fill
+      {\coursefont《\course》\par}
+      \vskip 21bp
+      \papertitle
+      \vskip 12mm plus 1fill
+      \nointerlineskip\coverinfo
+      \vskip 0pt}% 将末行深度计入盒子总高度
+    % 校徽通常宽 82 mm，题名或个人信息过长时按剩余高度等比缩小。
+    \setlength{\coverlogoheight}{\dimexpr\textheight-\ht\covername-\ht\covercontent\relax}
+    \vbox to \textheight{%
+      \box\covername
+      \nointerlineskip
+      \hbox to \linewidth{\hfil
+        \includegraphics[width=82mm,height=\coverlogoheight,keepaspectratio]{logo.png}%
+        \hfil}%
+      \unvbox\covercontent}
+  \end{titlepage}%
+  \restoregeometry
+  \normalsize % geometry 同时恢复了文档类的默认行距
+}
+
+% ---- 正文题头、摘要与关键词 ----
+\renewcommand{\maketitle}{%
+  \papertitle
+  \nobreak\vspace{8bp}
+  {\centering\mediumtextfont\@author\par}
+  \nobreak\vspace{12bp}}
+\renewenvironment{abstract}
+  {\bodyfont\noindent{\heiti 摘\quad 要}\quad\ignorespaces}
+  {\par}
+\newcommand{\keywords}[1]{%
+  \smallskip
+  {\bodyfont\noindent{\heiti 关键词}\quad #1\par}}
+
+% ---- 图表与来源 ----
+% 图题在下、表题在上。题注与图表间留 6 磅，编号由 \caption 生成。
+\DeclareCaptionFont{papercaption}{\compactfont\heiti}
+\captionsetup{font=papercaption,labelsep=quad,justification=centering,skip=\captiongap}
+\captionsetup*[figure]{position=bottom}
+\captionsetup*[table]{position=top}
+
+% 参数依次为列格式、表头。表宽随当前版心变化，三道横线自动生成。
+\newenvironment{threelines}[2]{%
+  \par\noindent\compactfont
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}#1@{}}
+    \toprule
+    #2\\
+    \midrule
+}{%
+    \bottomrule
+  \end{tabular*}\par}
+
+% 图和表的来源均放在最下方，长来源从标签后的位置续排。
+\newcommand{\datasource}[1]{%
+  \par\vspace{\sourcegap}%
+  {\raggedright\sourcefont
+   \hangindent=5em\noindent\makebox[5em][l]{数据来源：}#1\par}}
+
+% 独立图表从段落边界开始。只有本页就地排入的新浮动体才需消除
+% 前一段残留的基线距离；移至页顶或页底的图表不能改变原处的行距。
+\newcommand{\beforefloat}{\par\let\previousfloats\@midlist}
+\newcommand{\afterfloat}{%
+  \ifvmode\ifx\previousfloats\@midlist\else\nointerlineskip\fi\fi}
+\AddToHook{env/figure/before}{\beforefloat}
+\AddToHook{env/figure/after}{\afterfloat}
+\AddToHook{env/table/before}{\beforefloat}
+\AddToHook{env/table/after}{\afterfloat}
+% 在 LaTeX 重置浮动体字号之后应用紧凑行距，避免被 normalsize 覆盖。
+\AddToHook{cmd/@floatboxreset/after}{\compactfont\setlength{\parskip}{0pt}}
+
+% 图片：可选宽度、文件、图题、标签、可选来源。过高的图片按比例缩小。
+\NewDocumentCommand{\reportfigure}{O{\linewidth} m m m o}{%
+  \begin{figure}[htbp]
+    \centering
+    \includegraphics[width=#1,height=.72\textheight,keepaspectratio]{#2}%
+    \caption{#3}\label{#4}%
+    \IfValueT{#5}{\datasource{#5}}%
+  \end{figure}}
+
+% 短表：标题、标签、列格式、表头、可选来源。X 列自动换行。
+\NewDocumentEnvironment{reporttable}{m m m m o +b}{%
+  \begin{table}[htbp]
+    \centering
+    \caption{#1}\label{#2}%
+    \begin{tabularx}{\linewidth}{@{}#3@{}}
+      \toprule #4\\ \midrule
+      #6
+      \bottomrule
+    \end{tabularx}%
+    \IfValueT{#5}{\datasource{#5}}%
+  \end{table}}{}
+
+% 用例规约可在行间跨页。按步骤分行，换页后重复用例名和列头。
+\newcommand{\casefield}[2]{#1 & #2\tabularnewline}
+\newenvironment{usecase}[2]{%
+  \par\compactfont
+  \setlength{\parskip}{0pt}%
+  \setlength{\LTpre}{\intextsep}%
+  \setlength{\LTpost}{\intextsep}%
+  \setlength{\LTcapwidth}{\linewidth}%
+  \begin{longtable}{@{}>{\raggedright\arraybackslash}p{6em}%
+                   p{\dimexpr\linewidth-6em-2\tabcolsep\relax}@{}}
+    \caption{#1}\label{#2}\\
+    \toprule 字段 & 说明\\ \midrule
+    \endfirsthead
+    \multicolumn{2}{c}{\heiti 表~\thetable\quad #1（续）}\\[\captiongap]
+    \toprule 字段 & 说明\\ \midrule
+    \endhead
+    \bottomrule
+    \endfoot
+}{\end{longtable}\aftergroup\nointerlineskip}
+
+% ---- 参考文献 ----
+% 有文献时另起一页，先排完尚未放置的图表。
+\AddToHook{env/thebibliography/before}{\clearpage}
+% 顺序编码制按最宽编号预留空间，续行从作者名下方开始。
+\renewcommand{\bibnumfmt}[1]{[#1]\hfill}
+\renewcommand{\bibfont}{%
+  \bodyfont\raggedright\urlstyle{same}%
+  % 优先在网址的路径和分隔符处断行，保留字母和数字断点供超长链接使用。
+  \def\UrlBigBreaks{\do\:\do\/\do\-\do\.\do\_\do\?\do\&\do\=}%
+  \def\UrlBreakPenalty{9000}%
+  \def\UrlBigBreakPenalty{100}%
+  \exhyphenpenalty=10000 % 避免在页码范围的连字符处断行
+  \setlength{\labelsep}{.8em}}
+\setlength{\bibsep}{5bp}

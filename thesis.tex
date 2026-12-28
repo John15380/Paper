@@ -1,0 +1,36 @@
+% !TeX program = lualatex
+% 在本目录运行 make 编译，make clean 清理辅助文件并保留 PDF。
+% 小四作为文档类的基础字号，正文和各级标题的实际字号由 thesis.sty 统一设置。
+\documentclass[UTF8,a4paper,zihao=-4,fontset=none]{ctexart}
+\usepackage{thesis}
+
+% 复制 cover.example.tex 为 cover.local.tex 后填写实际信息。
+\IfFileExists{cover.local.tex}{\input{cover.local.tex}}{\input{cover.example.tex}}
+
+\begin{document}
+\makecover
+\pagenumbering{Roman}
+\reportcontents
+\clearpage
+\pagenumbering{arabic}
+\reportbody
+
+\reportpart{商业计划书}{\businessTitle}
+\input{chapters/business/01-scenario.tex}
+\input{chapters/business/02-problems.tex}
+\input{chapters/business/03-requirements.tex}
+\input{chapters/business/04-value.tex}
+
+\reportpart{系统设计}{\designTitle}
+\input{chapters/system/01-scope.tex}
+\input{chapters/system/02-process.tex}
+\input{chapters/system/03-use-cases.tex}
+\input{chapters/system/04-uml.tex}
+\input{chapters/system/05-architecture.tex}
+
+\clearpage
+\phantomsection
+\addcontentsline{toc}{part}{参考文献}
+\bibliographystyle{gbt7714-numerical}
+\bibliography{ref}
+\end{document}
